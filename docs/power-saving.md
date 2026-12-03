@@ -43,7 +43,17 @@ sudo op6-power normal --persist  # 取消
 ### 状态页
 
 点亮后由 `op6-screen` 直接通过 DRM/KMS 绘图，每 5 秒刷新，显示：
-时间、uptime、电量与电流、温度、WiFi SSID/信号、关键服务状态、最近日志。
+时间、uptime、电量与电流、温度、WiFi SSID/信号、
+`wlan0` / `usb0` / `tailscale0` 的 IPv4 地址、关键服务状态、最近日志。
+
+### 切换过渡
+
+`eco` / `normal` 切换时会先清屏，再由 `op6-splash` 画一帧过渡页：
+
+- 进入 eco：`ONE PLUS 6` / `ECO MODE`
+- 回到桌面：`ONE PLUS 6` / `RESTORING`
+
+随后才熄屏或启动 Qt 桌面，避免闪出上一帧残留画面。
 
 ## 3. 组成
 
@@ -51,6 +61,8 @@ sudo op6-power normal --persist  # 取消
 |---|---|
 | `/usr/local/bin/op6-power` | 模式切换入口（eco/lite/normal/status/boot） |
 | `/usr/local/bin/op6-screen` | 状态页渲染（DRM dumb buffer + PIL 字体） |
+| `/usr/local/bin/op6-splash` | 模式切换过渡页 |
+| `/usr/local/bin/op6-fbclear` | 切换前清空 `/dev/fb0`，避免旧画面闪现 |
 | `/usr/local/bin/op6-power-resume` | eco 下的按键监听（电源键 / 音量键） |
 | `/etc/systemd/system/op6-screen.service` | 状态页常驻服务 |
 | `/etc/systemd/system/op6-power-resume.service` | 按键监听服务 |
@@ -80,6 +92,7 @@ sudo apt-get install -y --no-install-recommends python3-pil
 
 - WiFi 省电开启：关闭时充电电流 386 mA，开启后 448 mA，差 **62 mA**
 - 状态页 5 秒刷新 + 查询缓存：上下文切换从 860/s 降到 382/s
+- 状态页进程平均占用约 0.4% CPU，多显示几行几乎没有额外开销
 - eco 下背光亮度降到 180，退出时恢复原值
 - 息屏是最大的单项收益（背光 + 显示管线）
 
