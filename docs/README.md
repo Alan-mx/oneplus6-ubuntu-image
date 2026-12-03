@@ -7,6 +7,7 @@
 - [分段刷机包说明](segmented-flash-README.md)
 - [默认账号与修改密码](fixed-initial-password.md)
 - [完整故障排查与修复记录](oneplus6-image-troubleshooting.md)
+- [常驻服务器省电模式（eco / lite）](power-saving.md)
 
 ## 构建与发布
 
